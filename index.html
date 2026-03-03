@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>PokeGrade Virtual Kit ULTRA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --pk-yellow: #ffcb05;
+            --pk-blue: #2a75bb;
+            --pk-darkblue: #3c5aa6;
+            --pk-red: #ff1f1f;
+            --gold: #d4af37;
+            --bg-color: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%23888888' fill-opacity='0.25'%3E%3Cpath d='M50 10A40 40 0 1 0 50 90A40 40 0 1 0 50 10Z M50 20A30 30 0 0 1 79.4 45L20.6 45A30 30 0 0 1 50 20Z M20.6 55L79.4 55A30 30 0 0 1 20.6 55Z'/%3E%3Ccircle cx='50' cy='50' r='10'/%3E%3C/g%3E%3C/svg%3E");
+            font-family: 'Verdana', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* Container principale che diventerà l'immagine scaricabile */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 10px solid var(--pk-yellow);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .header-logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo-text {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -3px;
+            color: var(--pk-yellow); 
+            margin: 0;
+            font-style: italic;
+            text-transform: uppercase;
+            text-shadow: 4px 4px 0 #000, 8px 8px 0 var(--pk-blue);
+        }
+
+        /* Nuova riga info certificato */
+        .cert-meta {
+            display: flex;
+            justify-content: space-around;
+            background: var(--pk-darkblue);
+            color: white;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+        }
+
+        /* Sezione Foto */
+        .photo-panel {
+            grid-column: span 2;
+            background: #f0f0f0;
+            border: 3px dashed var(--pk-blue);
+            border-radius: 20px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        #previewImg { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .panel {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            border: 3px solid var(--pk-blue);
+        }
+
+        h3 {
+            margin-top: 0; color: var(--pk-blue); text-transform: uppercase; font-size: 0.9rem;
+            border-bottom: 2px solid var(--pk-yellow); padding-bottom: 5px; text-align: center;
+        }
+        h3 small { display: block; font-size: 0.65rem; color: #777; font-weight: normal; }
+
+        .row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; font-weight: bold; font-size: 0.85rem;
+        }
+        .row label span { display: block; font-size: 0.7rem; color: #777; font-weight: normal; }
+
+        input[type="number"] {
+            width: 50px; border: 2px solid var(--pk-blue); border-radius: 8px;
+            padding: 5px; text-align: center; font-weight: bold;
+        }
+
+        .centering-container {
+            grid-column: span 2; background: #fff; border: 3px solid var(--pk-blue);
+            border-radius: 20px; padding: 20px;
+        }
+
+        .final-panel {
+            grid-column: span 2; background: #000; border-radius: 25px;
+            padding: 25px; text-align: center; border: 5px solid var(--gold);
+        }
+
+        .hologram-text {
+            font-size: 6rem; font-weight: 900;
+            background: linear-gradient(110deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: holo 3s linear infinite;
+        }
+        @keyframes holo { to { background-position: 200% center; } }
+
+        /* Area controlli non stampabile */
+        .no-print {
+            margin-top: 20px; display: flex; gap: 10px; justify-content: center;
+        }
+        .btn { padding: 15px 30px; border-radius: 15px; border: none; font-weight: bold; cursor: pointer; color: white; }
+        .btn-download { background: #28a745; box-shadow: 0 4px 0 #1e7e34; }
+        .btn-reset { background: var(--pk-red); box-shadow: 0 4px 0 #a00; }
+        input[type="file"], .card-name-input { padding: 10px; border-radius: 10px; border: 2px solid var(--pk-blue); }
+    </style>
+</head>
+<body>
+
+<div style="display: flex; flex-direction: column; align-items: center;">
+    
+    <div class="container" id="capture">
+        <div class="header-logo">
+            <h1 class="logo-text">PokeGrade</h1>
+            <div class="cert-meta">
+                <span>DATE: <span id="display-date">--/--/----</span></span>
+                <span>CERT ID: <span id="display-id">#000000</span></span>
+            </div>
+            <input type="text" id="cardName" class="card-name-input" placeholder="NOME CARTA POKÉMON" style="width: 80%; text-align: center; font-weight: bold; font-size: 1.2rem; border-style: dashed;" oninput="syncName()">
+        </div>
+
+        <div class="main-grid">
+            <div class="photo-panel">
+                <img id="previewImg" src="https://via.placeholder.com/600x300?text=Anteprima+Immagine+Carta" alt="Card Preview">
+            </div>
+
+            <div class="panel">
+                <h3>Superficie (Max 5)<small>Surface (Max 5)</small></h3>
+                <div class="row"><label>Graffio (-1.5)<span>Scratch</span></label> <input type="number" id="s1" value="0" oninput="calculate()"></div>
+                <div class="row"><label>Micro-graffi (-0.5)<span>Micro-scratches</span></label> <input type="number" id="s2" value="0" oninput="calculate()"></div>
+                <div class="row"><label>Ammaccatura (-4.0)<span>Dent</span></label> <input type="number" id="s3" value="0" oninput="calculate()"></div>
+                <div class="row"><label>Linea Stampa (-1.0)<span>Print Line</span></label> <input type="number" id="s4" value="0" oninput="calculate()"></div>
+                <div class="row"><label>Opacità (-2.0)<span>Clouding</span></label> <input type="number" id="s5" value="0" oninput="calculate()"></div>
+            </div>
+
+            <div class="panel">
+                <h3>Angoli (Max 4)<small>Corners (Max 4)</small></h3>
+                <div class="row"><label>Punto Bianco (-0.5)<span>White Dot</span></label> <input type="number" id="a1" value="0" oninput="calculate()"></div>
+                <div class="row"><label>Smussato (-1.5)<span>Soft/Round</span></label> <input type="number" id="a2" value="0" oninput="calculate()"></div>
+                <div class="row"><label>Sfogliamento (-3.0)<span>Peeling</span></label> <input type="number" id="a3" value="0" oninput="calculate()"></div>
+                <div style="margin-top: 20px; text-align: center; font-weight: bold; color: var(--pk-blue);">
+                    Sub-Grades:<br>
+                    S: <span id="vote-s">10</span> | A: <span id="vote-a">10</span> | C: <span id="vote-c">10</span>
+                </div>
+            </div>
+
+            <div class="centering-container">
+                <h3>Analisi Centratura (MM)<small>Centering Analysis</small></h3>
+                <div style="display: flex; justify-content: space-around; text-align: center;">
+                    <div>
+                        SX: <input type="number" id="msx" value="3.0" step="0.1" oninput="calculate()"> 
+                        DX: <input type="number" id="mdx" value="3.0" step="0.1" oninput="calculate()">
+                        <div id="ratH" style="color: var(--pk-red); font-size: 0.8rem;">50/50 %</div>
+                    </div>
+                    <div>
+                        UP: <input type="number" id="mup" value="3.0" step="0.1" oninput="calculate()"> 
+                        DW: <input type="number" id="mdw" value="3.0" step="0.1" oninput="calculate()">
+                        <div id="ratV" style="color: var(--pk-red); font-size: 0.8rem;">50/50 %</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="final-panel">
+                <div style="color: var(--gold); font-weight: bold;">VOTO FINALE</div>
+                <div class="hologram-text" id="final-total">10.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="no-print">
+        <input type="file" id="imageLoader" accept="image/*">
+        <button class="btn btn-download" onclick="downloadKit()">SCARICA CERTIFICATO PNG</button>
+        <button class="btn btn-reset" onclick="resetAll()">RESET</button>
+    </div>
+</div>
+
+<script>
+// Generazione Dati Certificato
+function initCert() {
+    document.getElementById('display-date').innerText = new Date().toLocaleDateString('it-IT');
+    document.getElementById('display-id').innerText = "#" + Math.floor(100000 + Math.random() * 900000);
+}
+initCert();
+
+// Caricamento Immagine
+document.getElementById('imageLoader').addEventListener('change', function(e) {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        document.getElementById('previewImg').src = event.target.result;
+    }
+    reader.readAsDataURL(e.target.files[0]);
+});
+
+function calculate() {
+    // Logica Superficie
+    let s1 = document.getElementById('s1').value * 1.5;
+    let s2 = document.getElementById('s2').value * 0.5;
+    let s3 = document.getElementById('s3').value * 4.0;
+    let s4 = document.getElementById('s4').value * 1.0;
+    let s5 = document.getElementById('s5').value * 2.0;
+    let subS = Math.max(1, 10 - (s1 + s2 + s3 + s4 + s5));
+
+    // Logica Angoli
+    let a1 = document.getElementById('a1').value * 0.5;
+    let a2 = document.getElementById('a2').value * 1.5;
+    let a3 = document.getElementById('a3').value * 3.0;
+    let subA = Math.max(1, 10 - (a1 + a2 + a3));
+
+    // Logica Centratura
+    let sx = parseFloat(document.getElementById('msx').value) || 1;
+    let dx = parseFloat(document.getElementById('mdx').value) || 1;
+    let up = parseFloat(document.getElementById('mup').value) || 1;
+    let dw = parseFloat(document.getElementById('mdw').value) || 1;
+    let ph = (sx / (sx + dx)) * 100;
+    let pv = (up / (up + dw)) * 100;
+    
+    document.getElementById('ratH').innerText = Math.round(ph) + "/" + Math.round(100-ph) + "%";
+    document.getElementById('ratV').innerText = Math.round(pv) + "/" + Math.round(100-pv) + "%";
+    let subC = Math.max(1, 10 - (Math.abs(50 - ph) + Math.abs(50 - pv)) / 4);
+
+    // Update Display
+    document.getElementById('vote-s').innerText = subS.toFixed(1);
+    document.getElementById('vote-a').innerText = subA.toFixed(1);
+    document.getElementById('vote-c').innerText = subC.toFixed(1);
+
+    let finale = (subS + subA + subC) / 3;
+    document.getElementById('final-total').innerText = finale.toFixed(2);
+}
+
+function downloadKit() {
+    const target = document.getElementById('capture');
+    html2canvas(target, { scale: 2, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'PokeGrade-Analysis-' + document.getElementById('display-id').innerText + '.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+
+function resetAll() {
+    location.reload();
+}
+</script>
+</body>
+</html>
